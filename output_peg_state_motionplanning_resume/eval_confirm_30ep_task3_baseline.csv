@@ -1,0 +1,2 @@
+checkpoint,epoch,env,episodes,max_steps,action_horizon,inference_steps,sample_init,success_rate,mean_reward,mean_steps,n_episodes
+C:\Users\Lenovo\Desktop\机器人项目\Second_State_Diffusion_Policy_backups\output_peg_state_motionplanning_resume\checkpoints\policy_best.pt,124,PegInsertionSide-v1,30,350,10,20,random,30.0,105.17172593548894,291.53333333333336,30

@@ -1,0 +1,5 @@
+﻿[2026-04-23T18:01:04] mp500 数据集追溯
+- 文件: official_demos/PegInsertionSide-v1/motionplanning_subsets/trajectory.state.pd_joint_delta_pos.physx_cpu.mp500.h5
+- 轨迹数(H5): 498
+- episodes(JSON): 498
+- 说明: 该文件来自 motionplanning trajectory 回放转换（state + pd_joint_delta_pos + physx_cpu），用于任务三 500 规模实验。
