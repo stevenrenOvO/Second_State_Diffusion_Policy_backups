@@ -1,0 +1,2 @@
+checkpoint,epoch,env,episodes,max_steps,action_horizon,inference_steps,sample_init,success_rate,mean_reward,mean_steps,n_episodes
+C:\Users\Lenovo\Desktop\机器人项目\Second_State_Diffusion_Policy_backups\output_pick_task3_mp50_20260426\checkpoints\policy_best.pt,199,PickCube-v1,30,100,8,20,random,93.33333333333333,21.67729426200191,72.26666666666667,30
