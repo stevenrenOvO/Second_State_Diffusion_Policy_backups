@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+
+# 本地环境
+.venv/
+.mambaenv/
+venv*/
+
+# 录制视频时的临时尝试
+**/videos/_tmp_attempts/
+
+# 系统文件
+.DS_Store
+__MACOSX/
+Thumbs.db
