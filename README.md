@@ -1,15 +1,73 @@
 # Second State Diffusion Policy
 
-本项目在 ManiSkill3 标准任务上训练并评估 Diffusion Policy，当前阶段重点是任务2：
+课程小组项目（2026 年 4–5 月）：在 ManiSkill3 仿真平台上用 Diffusion Policy 学习机器人操作策略，比较抓取（`PickCube-v1`）和轴孔插入（`PegInsertionSide-v1`）两个难度不同的任务，并研究训练数据规模对成功率的影响。
 
-1. `PickCube-v1` 抓取任务标准条件下跑通并收敛。
-2. `PegInsertionSide-v1` 插入任务标准条件下跑通，并留下可复现 baseline。
-3. 输出训练曲线、评估 CSV、checkpoint、日志和 OpenCV 基准视频，供后续任务3/4/5继续使用。
+> 本仓库是项目的**个人备份**，收录了任务1–3 的代码、数据、checkpoint、日志和视频。任务4（鲁棒性实验）和任务5（最终报告与展示）由其他成员完成，材料**未收录**在本仓库中。
 
-当前结论：
+## 项目状态
 
-- `PickCube-v1` 已稳定收敛，最终 10 episode 评估成功率为 100%。
-- `PegInsertionSide-v1` 已跑通并有成功 rollout，但尚未稳定收敛。当前 30 episode 确认评估成功率为 30%，适合作为后续优化 baseline，不应当被写成高成功率最终模型。
+| 任务 | 内容 | 状态 | 仓库内材料 |
+|---|---|---|---|
+| 任务1 | ManiSkill3 环境搭建与任务验证 | ✅ 已收录 | `任务1成果_环境配置说明/` |
+| 任务2 | Diffusion Policy 实现与标准训练 | ✅ 已收录 | `train_dp.py` 等脚本、`output_pickcube_state_final/`、`output_peg_state_motionplanning_resume/`、[任务2技术记录](任务2_Diffusion_Policy训练技术记录.md) |
+| 任务3 | 数据规模实验 | ✅ 已收录 | `output_peg_task3_*/`、`output_pick_task3_*/`、[任务3实验记录](任务3_数据规模实验记录/) |
+| 任务4 | 鲁棒性实验 | 未收录 | 由其他成员完成 |
+| 任务5 | 结果整合、最终报告与展示 | 未收录 | 由其他成员完成 |
+
+## 成员分工
+
+| 任务 | 负责人 | 仓库内材料提交者 |
+|---|---|---|
+| 任务1 环境搭建 | 待补充 | sleepyquq |
+| 任务2 策略实现与训练 | 待补充 | sleepyquq |
+| 任务3 数据规模实验 | stevenrenOvO | stevenrenOvO |
+| 任务4 鲁棒性实验 | 待补充 | — |
+| 任务5 分析与展示 | 待补充 | — |
+
+原提案中的分工见 `提案.pdf` 第八节，任务3/4/5 的交接说明见 [任务3_4_5成员分工与指导.md](任务3_4_5成员分工与指导.md)。
+
+## 主要结果
+
+所有成功率都用 `evaluate_checkpoint.py` 按统一口径评估。观测模式为 `state`（策略输入是状态向量，不读图像）。
+
+### 任务2：标准条件 baseline
+
+| 任务 | 数据 | 评估 episodes | 成功率 | 结论 |
+|---|---|---:|---:|---|
+| PickCube | motionplanning 100 条 | 10 | 100% | 稳定收敛 |
+| PegInsertionSide | motionplanning 165 条 | 30 | 30% | 跑通、有成功 rollout，未稳定收敛 |
+
+### 任务3：Peg 插入任务的数据规模实验
+
+评估口径：30 episodes，`max_steps=350`，`action_horizon=10`，`inference_steps=20`。
+
+| 数据规模（条） | 成功率 | 平均奖励 | 平均步数 | 输出目录 |
+|---:|---:|---:|---:|---|
+| 50 | 36.67% | 98.25 | 275.87 | `output_peg_task3_mp50_20260422/` |
+| 100 | 40.00% | 99.87 | 269.63 | `output_peg_task3_mp100_20260422/` |
+| 165（baseline） | 30.00% | 105.17 | 291.53 | `output_peg_state_motionplanning_resume/` |
+| **300** | **50.00%** | 76.44 | 245.97 | `output_peg_task3_mp300_20260423_final/` |
+| 500（实际加载 498） | 26.67% | 103.12 | 298.67 | `output_peg_task3_mp500_20260423_final/` |
+
+补充实验，PickCube（30 episodes，`max_steps=100`，`action_horizon=8`）：50 条 93.33%，200 条 76.67%。
+
+**结论**
+
+- 300 条时成功率最高，为 50%，比 baseline 的 30% 高 20 个百分点。
+- 数据规模和成功率之间不是单调关系：500 条时反而低于 baseline。
+- 每档只跑了一个 seed，30 episode 的成功率大约有 ±9 个百分点的波动，所以 50 / 100 / 165 条之间的差别基本在噪声范围内。要得出更可靠的结论，需要多个 seed 重复实验。
+
+### 局限
+
+- 训练的是 `state` policy，不是提案中设想的视觉输入策略。
+- 任务3 每档只有一个 seed。
+- baseline 165 条在任务3中重新做过一次 30 episode 评估，成功率同为 30%，平均奖励和步数与下方任务2记录略有差异（99.19 / 290.4 vs 105.17 / 291.53），是随机采样不同造成的。
+
+---
+
+# 附：任务2 详细复现记录
+
+以下为任务2交付时的原始 README，保留用于复现。
 
 ## 1. 环境
 
